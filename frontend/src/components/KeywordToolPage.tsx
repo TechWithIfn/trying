@@ -33,7 +33,7 @@ const PLATFORM_PATHS: Record<string, string> = {
 };
 
 function toolPlaceholder(_page: KeywordPage): string {
-  return "Paste";
+  return "Paste public link here";
 }
 
 function toolLabel(page: KeywordPage): string {

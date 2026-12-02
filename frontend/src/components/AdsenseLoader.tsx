@@ -8,17 +8,15 @@ const ADSENSE_SRC =
   `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`;
 const STORAGE_KEY = "downloadit-cookie-consent";
 
+type AdsbygoogleQueue = unknown[] & { requestNonPersonalizedAds?: number };
+
 /**
- * Loads the AdSense library in a consent-aware manner and only after the main
- * content is interactive. Loading ~220KB of advertising scripts (adsbygoogle.js
- * + show_ads_impl) during initial page load blocks mobile rendering, exhausts
- * slow 4G bandwidth, and violates consent policies.
- *
- * Behavior:
+ * Loads the AdSense library in a consent-aware, non-blocking way.
  * - If consent is rejected: ads are never loaded.
- * - If consent is accepted: loads on first interaction or idle after main paint.
- * - If no choice yet: loads only after real user interaction (scroll/tap/key),
- *   never blocking the initial viewport or synthetic audit runs.
+ * - If consent is accepted or unset: loads on first user interaction or
+ *   when the main thread becomes idle (~2.5-3.5s) so crawlers and Auto Ads
+ *   verification always detect the script without blocking LCP. When consent
+ *   has not yet been accepted, non-personalized ads are requested.
  */
 export default function AdsenseLoader() {
   const doneRef = useRef(false);
@@ -30,11 +28,29 @@ export default function AdsenseLoader() {
       return;
     }
 
-    const consent = typeof window !== "undefined" ? window.localStorage.getItem(STORAGE_KEY) : null;
+    const consent =
+      typeof window !== "undefined" ? window.localStorage.getItem(STORAGE_KEY) : null;
     if (consent === "rejected") {
-      // User explicitly opted out
       return;
     }
+
+    let idleId: number | null = null;
+    let isTimeoutFallback = false;
+
+    const cleanup = () => {
+      window.removeEventListener("scroll", onInteract);
+      window.removeEventListener("pointerdown", onInteract);
+      window.removeEventListener("keydown", onInteract);
+      window.removeEventListener("touchstart", onInteract);
+      if (idleId !== null) {
+        if (!isTimeoutFallback && typeof window.cancelIdleCallback === "function") {
+          window.cancelIdleCallback(idleId);
+        } else {
+          window.clearTimeout(idleId);
+        }
+        idleId = null;
+      }
+    };
 
     const load = () => {
       if (doneRef.current) return;
@@ -44,6 +60,12 @@ export default function AdsenseLoader() {
       doneRef.current = true;
       cleanup();
 
+      if (currentConsent !== "accepted") {
+        const w = window as Window & { adsbygoogle?: AdsbygoogleQueue };
+        w.adsbygoogle = w.adsbygoogle || [];
+        w.adsbygoogle.requestNonPersonalizedAds = 1;
+      }
+
       const s = document.createElement("script");
       s.src = ADSENSE_SRC;
       s.async = true;
@@ -51,28 +73,18 @@ export default function AdsenseLoader() {
       document.head.appendChild(s);
     };
 
-    const cleanup = () => {
-      window.removeEventListener("scroll", onInteract);
-      window.removeEventListener("pointerdown", onInteract);
-      window.removeEventListener("keydown", onInteract);
-      window.removeEventListener("touchstart", onInteract);
-    };
-
     const onInteract = () => load();
 
-    // Passive listeners: load on genuine user engagement
     window.addEventListener("scroll", onInteract, { passive: true, once: true });
     window.addEventListener("pointerdown", onInteract, { passive: true, once: true });
     window.addEventListener("touchstart", onInteract, { passive: true, once: true });
     window.addEventListener("keydown", onInteract, { once: true });
 
-    // If the user previously accepted cookies, load after the main thread is idle
-    if (consent === "accepted") {
-      if (typeof window.requestIdleCallback === "function") {
-        window.requestIdleCallback(load, { timeout: 4000 });
-      } else {
-        window.setTimeout(load, 3500);
-      }
+    if (typeof window.requestIdleCallback === "function") {
+      idleId = window.requestIdleCallback(load, { timeout: 3500 });
+    } else {
+      isTimeoutFallback = true;
+      idleId = window.setTimeout(load, 2500);
     }
 
     return cleanup;

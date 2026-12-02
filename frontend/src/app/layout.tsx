@@ -8,6 +8,7 @@ import AdsenseLoader from "@/components/AdsenseLoader";
 import CookieConsent from "@/components/CookieConsent";
 import Analytics from "@/components/Analytics";
 import {
+  ADSENSE_CLIENT,
   BRAND_DESCRIPTION,
   BRAND_NAME,
   BRAND_TITLE,
@@ -37,19 +38,18 @@ const lora = Lora({
 
 const googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
 const bingVerification = process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION?.trim();
-const verification =
-  googleVerification || bingVerification
-    ? {
-        ...(googleVerification ? { google: googleVerification } : {}),
-        ...(bingVerification
-          ? { other: { "msvalidate.01": bingVerification } }
-          : {}),
-      }
-    : undefined;
+const verificationOther: Record<string, string> = {
+  "google-adsense-account": ADSENSE_CLIENT,
+  ...(bingVerification ? { "msvalidate.01": bingVerification } : {}),
+};
+const verification = {
+  ...(googleVerification ? { google: googleVerification } : {}),
+  other: verificationOther,
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  ...(verification ? { verification } : {}),
+  verification,
   title: {
     default: BRAND_TITLE,
     template: `%s | ${BRAND_NAME}`,

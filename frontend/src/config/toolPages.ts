@@ -90,7 +90,7 @@ export const TOOL_PAGES = {
     badge: "Instagram Reels Downloader · Free & Fast",
     description:
       "Download public Instagram Reels as MP4 with original audio, free and in HD. No login required.",
-    placeholder: "Paste",
+    placeholder: "Paste public link here",
     buttonLabel: "Download Reel",
     initialTab: "reels",
     trust: ["No account required", "Public Reels only", "Preview before saving"],
@@ -107,7 +107,7 @@ export const TOOL_PAGES = {
     badge: "Instagram Video Downloader · Free & Fast",
     description:
       "Download Instagram videos in HD MP4 for free. No login, no app, no watermark. Paste the link and save instantly.",
-    placeholder: "Paste",
+    placeholder: "Paste public link here",
     buttonLabel: "Download Media",
     initialTab: "videos",
     trust: ["No account required", "Public videos only", "Preview before saving"],
@@ -124,7 +124,7 @@ export const TOOL_PAGES = {
     badge: "Instagram Photo Downloader · Free & Fast",
     description:
       "Download Instagram photos and full-resolution images for free. No login, no quality loss, works on any device.",
-    placeholder: "Paste",
+    placeholder: "Paste public link here",
     buttonLabel: "Download Photo",
     initialTab: "photos",
     trust: ["No account required", "Public photos only", "JPEG and PNG"],
@@ -141,7 +141,7 @@ export const TOOL_PAGES = {
     badge: "Instagram Story Downloader · Free & Fast",
     description:
       "Download public Instagram Stories as photos or videos while they're still live, free and without logging in.",
-    placeholder: "Paste",
+    placeholder: "Paste public link here",
     buttonLabel: "Download Story",
     initialTab: "stories",
     trust: ["No account required", "Live public Stories only", "Save within 24 hours"],
@@ -158,7 +158,7 @@ export const TOOL_PAGES = {
     badge: "Instagram Audio Downloader · Free & Fast",
     description:
       "Extract and download the audio from any public Instagram video or Reel as MP3, free and in high quality.",
-    placeholder: "Paste",
+    placeholder: "Paste public link here",
     buttonLabel: "Extract Audio",
     initialTab: "audio",
     trust: ["No account required", "Public Reels and videos only", "MP3 extraction"],
@@ -175,7 +175,7 @@ export const TOOL_PAGES = {
     badge: "Pinterest Video Downloader · Free & Fast",
     description:
       "Download Pinterest videos in HD MP4 for free, no watermark, no login. Paste any Pin link and save instantly.",
-    placeholder: "Paste",
+    placeholder: "Paste public link here",
     buttonLabel: "Download Pin",
     modes: ["any"],
     trust: [
@@ -197,7 +197,7 @@ export const TOOL_PAGES = {
     badge: "Pinterest Image Downloader · Free & Fast",
     description:
       "Download Pinterest images in full original resolution for free. No login, no watermark, works on any device.",
-    placeholder: "Paste",
+    placeholder: "Paste public link here",
     buttonLabel: "Download Pin",
     modes: ["any"],
     trust: [
@@ -219,7 +219,7 @@ export const TOOL_PAGES = {
     badge: "Facebook Video Downloader · Free & Fast",
     description:
       "Download public Facebook videos in HD MP4 for free. No login, no watermark, no app installation needed.",
-    placeholder: "Paste",
+    placeholder: "Paste public link here",
     buttonLabel: "Get Video",
     trust: ["Public videos only", "No login required", "Preview before saving"],
     seoTitle: "Facebook Video Downloader - Save FB Videos in HD Free",
@@ -235,7 +235,7 @@ export const TOOL_PAGES = {
     badge: "Twitter/X Video Downloader · Free & Fast",
     description:
       "Download videos from X (Twitter) posts in HD MP4 for free. No login, no watermark, works on any device.",
-    placeholder: "Paste",
+    placeholder: "Paste public link here",
     buttonLabel: "Get Video",
     trust: ["Public posts only", "No login required", "Preview before saving"],
     seoTitle: "Twitter/X Video Downloader - Download Videos in HD Free",
@@ -251,7 +251,7 @@ export const TOOL_PAGES = {
     badge: "Threads Video Downloader · Free & Fast",
     description:
       "Download public Threads videos and photos for free. No login, no watermark, fast and simple.",
-    placeholder: "Paste",
+    placeholder: "Paste public link here",
     buttonLabel: "Get Media",
     trust: ["Public posts only", "No login required", "Video and images supported"],
     seoTitle: "Threads Video Downloader - Save Public Videos Free",

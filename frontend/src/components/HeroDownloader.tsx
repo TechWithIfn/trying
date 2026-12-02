@@ -306,7 +306,7 @@ export default function HeroDownloader({
   titleB = "Downloader",
   subtitle = DEFAULT_SUBTITLE,
   titleAs = "h1",
-  placeholder = "Paste",
+  placeholder = "Paste public post link here",
   badge,
   buttonLabel,
   tabs,
@@ -906,420 +906,413 @@ export default function HeroDownloader({
 
   return (
     <>
-    <section
-      id="hero"
-      className={`hero-section relative overflow-hidden scroll-mt-24 ${
-        isHome
+      <section
+        id="hero"
+        className={`hero-section relative overflow-hidden scroll-mt-24 ${isHome
           ? "home-hero"
           : "tool-hero"
-      }`}
-    >
-      <div className="absolute inset-0 -z-10" aria-hidden="true">
-        {/* Static radial wash instead of a filter-blurred layer: a 160px
+          }`}
+      >
+        <div className="absolute inset-0 -z-10" aria-hidden="true">
+          {/* Static radial wash instead of a filter-blurred layer: a 160px
             backdrop blur over a 1000px area forces a huge raster on every
             scroll frame on phones. Same look, zero per-frame cost. */}
-        <div
-          className="absolute left-1/2 top-0 h-[420px] w-full max-w-[1000px] -translate-x-1/2 -translate-y-1/3 rounded-full sm:h-[700px]"
-          style={{
-            background:
-              "radial-gradient(ellipse 60% 55% at 50% 40%, rgba(124,77,245,0.07) 0%, rgba(124,77,245,0.0) 70%)",
-          }}
-        />
-      </div>
+          <div
+            className="absolute left-1/2 top-0 h-[420px] w-full max-w-[1000px] -translate-x-1/2 -translate-y-1/3 rounded-full sm:h-[700px]"
+            style={{
+              background:
+                "radial-gradient(ellipse 60% 55% at 50% 40%, rgba(124,77,245,0.07) 0%, rgba(124,77,245,0.0) 70%)",
+            }}
+          />
+        </div>
 
-      <div className="mx-auto w-full max-w-[1240px] min-w-0 px-4 sm:px-6 lg:px-8 xl:px-12">
-        {/* Centered downloader column: badge → heading → description →
+        <div className="mx-auto w-full max-w-[1240px] min-w-0 px-4 sm:px-6 lg:px-8 xl:px-12">
+          {/* Centered downloader column: badge → heading → description →
             media shortcuts → URL input → trust badges. */}
-        <div className="mx-auto flex w-full max-w-[840px] min-w-0 flex-col items-center text-center">
-          {/* Above-the-fold hero content renders immediately: no entrance
+          <div className="mx-auto flex w-full max-w-[840px] min-w-0 flex-col items-center text-center">
+            {/* Above-the-fold hero content renders immediately: no entrance
               animation or delay here — animating the LCP element (or holding
               it at opacity 0 during a delay) directly inflates LCP. */}
-          <div
-            className={`hero-badge inline-flex max-w-full items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-semibold tracking-wide text-fg-muted sm:gap-2 sm:px-4 sm:text-xs ${
-              isHome ? "mb-3 sm:mb-4" : "mb-4 sm:mb-5"
-            }`}
-            style={{ background: "var(--card)", boxShadow: "var(--shadow-card)", border: "1px solid var(--border)" }}
-          >
-            <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-accent" />
-            <Sparkles size={14} color="var(--accent)" strokeWidth={2} className="shrink-0" />
-            <span className="truncate">{badge || t.hero.badge}</span>
-          </div>
-
-          <TitleTag className="hero-title max-w-full text-balance break-words" style={{ lineHeight: 1.12 }}>
-            <span
-              className={`hero-title-a ${
-                isHome ? "inline text-[26px] sm:text-[38px]" : "block text-[32px] sm:text-[42px]"
-              } text-balance break-words font-extrabold text-fg tracking-tight`}
-              style={{ fontFamily: "var(--font-sans)" }}
+            <div
+              className={`hero-badge inline-flex max-w-full items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-semibold tracking-wide text-fg-muted sm:gap-2 sm:px-4 sm:text-xs ${isHome ? "mb-3 sm:mb-4" : "mb-4 sm:mb-5"
+                }`}
+              style={{ background: "var(--card)", boxShadow: "var(--shadow-card)", border: "1px solid var(--border)" }}
             >
-              {titleA}
-            </span>
-            <span
-              className={`hero-title-b ${
-                isHome ? "inline text-[24px] sm:text-[34px]" : "block text-[28px] sm:text-[38px]"
-              } text-balance break-words font-semibold italic`}
-              style={{
-                fontFamily: "var(--font-accent)",
-                background: "var(--brand-gradient-text)",
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-                backgroundClip: "text",
-              }}
+              <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-accent" />
+              <Sparkles size={14} color="var(--accent)" strokeWidth={2} className="shrink-0" />
+              <span className="truncate">{badge || t.hero.badge}</span>
+            </div>
+
+            <TitleTag className="hero-title max-w-full text-balance break-words" style={{ lineHeight: 1.12 }}>
+              <span
+                className={`hero-title-a ${isHome ? "inline text-[26px] sm:text-[38px]" : "block text-[32px] sm:text-[42px]"
+                  } text-balance break-words font-extrabold text-fg tracking-tight`}
+                style={{ fontFamily: "var(--font-sans)" }}
+              >
+                {titleA}
+              </span>
+              <span
+                className={`hero-title-b ${isHome ? "inline text-[24px] sm:text-[34px]" : "block text-[28px] sm:text-[38px]"
+                  } text-balance break-words font-semibold italic`}
+                style={{
+                  fontFamily: "var(--font-accent)",
+                  background: "var(--brand-gradient-text)",
+                  WebkitBackgroundClip: "text",
+                  WebkitTextFillColor: "transparent",
+                  backgroundClip: "text",
+                }}
+              >
+                {titleB}
+              </span>
+            </TitleTag>
+
+            <p
+              className={`hero-subtitle hero-sub mx-auto text-[16px] leading-[1.65] text-fg-muted ${isHome ? "mt-2.5 max-w-[520px] text-[15px] sm:mt-3 sm:text-[17px]" : "mt-4 max-w-2xl"
+                }`}
             >
-              {titleB}
-            </span>
-          </TitleTag>
+              {subtitle}
+            </p>
 
-          <p
-            className={`hero-subtitle hero-sub mx-auto text-[16px] leading-[1.65] text-fg-muted ${
-              isHome ? "mt-2.5 max-w-[520px] text-[15px] sm:mt-3 sm:text-[17px]" : "mt-4 max-w-2xl"
-            }`}
-          >
-            {subtitle}
-          </p>
-
-          {/* Supported media controls. The homepage (no `tabs`) offers all
+            {/* Supported media controls. The homepage (no `tabs`) offers all
               five types as mode-select tabs feeding the input. A tool route
               passes only its own type, which renders as one informational
               chip — a single-button tab bar would look broken, and listing
               another route's media here is exactly how pages ended up with
               controls that did not match them. */}
-          {!isHome && mediaCategories.length > 1 && (
-            <div className="mt-6 w-full">
-              <div
-                role="tablist"
-                aria-label="Supported downloaders"
-                className="mx-auto grid w-full max-w-[700px] gap-1.5 sm:gap-2"
-                style={{ gridTemplateColumns: `repeat(${mediaCategories.length}, minmax(0, 1fr))` }}
-              >
-                {mediaCategories.map((cat) => {
-                  const active = activeTab === cat.id;
-                  const Icon = cat.icon;
-                  return (
-                    <button
-                      key={cat.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      onClick={() => onActiveTabChange(cat.id)}
-                      className={`group flex min-w-0 flex-col items-center gap-1 rounded-xl border-2 px-0.5 py-1.5 sm:px-1.5 sm:py-2 transition-all duration-200 text-center cursor-pointer ${
-                        active
+            {!isHome && mediaCategories.length > 1 && (
+              <div className="mt-6 w-full">
+                <div
+                  role="tablist"
+                  aria-label="Supported downloaders"
+                  className="mx-auto grid w-full max-w-[700px] gap-1.5 sm:gap-2"
+                  style={{ gridTemplateColumns: `repeat(${mediaCategories.length}, minmax(0, 1fr))` }}
+                >
+                  {mediaCategories.map((cat) => {
+                    const active = activeTab === cat.id;
+                    const Icon = cat.icon;
+                    return (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => onActiveTabChange(cat.id)}
+                        className={`group flex min-w-0 flex-col items-center gap-1 rounded-xl border-2 px-0.5 py-1.5 sm:px-1.5 sm:py-2 transition-all duration-200 text-center cursor-pointer ${active
                           ? "bg-primary-light border-primary/50 shadow-xs ring-2 ring-primary/15"
                           : "bg-card border-transparent hover:border-primary/30 hover:bg-primary-light/40"
-                      }`}
-                    >
-                      <span
-                        className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full sm:h-6 sm:w-6"
-                        style={{ background: cat.iconBg, color: cat.iconColor }}
+                          }`}
                       >
-                        <Icon size={12} strokeWidth={2.2} />
-                      </span>
-                      <span
-                        className={`min-w-0 truncate text-[11px] sm:text-[12px] font-bold leading-none transition-colors ${active ? "text-primary-strong" : "text-fg group-hover:text-primary"}`}
-                      >
-                        {cat.title}
-                      </span>
-                      <span className="hidden min-w-0 truncate text-[10.5px] leading-none text-fg-subtle sm:block">
-                        {cat.subtitle}
-                      </span>
-                    </button>
-                  );
-                })}
+                        <span
+                          className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full sm:h-6 sm:w-6"
+                          style={{ background: cat.iconBg, color: cat.iconColor }}
+                        >
+                          <Icon size={12} strokeWidth={2.2} />
+                        </span>
+                        <span
+                          className={`min-w-0 truncate text-[11px] sm:text-[12px] font-bold leading-none transition-colors ${active ? "text-primary-strong" : "text-fg group-hover:text-primary"}`}
+                        >
+                          {cat.title}
+                        </span>
+                        <span className="hidden min-w-0 truncate text-[10.5px] leading-none text-fg-subtle sm:block">
+                          {cat.subtitle}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          )}
+            )}
 
-          {singleMedia && mediaNote && (
-            <p className="mt-3 text-[12px] leading-[1.5] text-fg-subtle mx-auto max-w-[600px]">
-              {mediaNote}
-            </p>
-          )}
+            {singleMedia && mediaNote && (
+              <p className="mt-3 text-[12px] leading-[1.5] text-fg-subtle mx-auto max-w-[600px]">
+                {mediaNote}
+              </p>
+            )}
 
-          {/* Input Bar */}
-          <div className="mt-5 sm:mt-6 w-full max-w-[760px] mx-auto" style={{ marginInline: "auto" }}>
-            {detectedPlatform && (
-              <div className="mb-2.5 flex items-center justify-center gap-1.5 animate-fade-in">
-                <span
-                  className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-bold shadow-xs transition-all"
+            {/* Input Bar */}
+            <div className="mt-5 sm:mt-6 w-full max-w-[760px] mx-auto" style={{ marginInline: "auto" }}>
+              {detectedPlatform && (
+                <div className="mb-2.5 flex items-center justify-center gap-1.5 animate-fade-in">
+                  <span
+                    className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-bold shadow-xs transition-all"
+                    style={{
+                      background:
+                        detectedPlatform === "instagram"
+                          ? "rgba(236,95,168,0.12)"
+                          : detectedPlatform === "pinterest"
+                            ? "rgba(230,0,35,0.10)"
+                            : detectedPlatform === "facebook"
+                              ? "rgba(24,119,242,0.10)"
+                              : "rgba(15,23,42,0.08)",
+                      color:
+                        detectedPlatform === "instagram"
+                          ? "#ec5fa8"
+                          : detectedPlatform === "pinterest"
+                            ? "#e60023"
+                            : detectedPlatform === "facebook"
+                              ? "#1877f2"
+                              : "var(--fg)",
+                      border: "1px solid currentColor",
+                    }}
+                  >
+                    <span className="h-2 w-2 rounded-full animate-pulse-soft" style={{ background: "currentColor" }} />
+                    <span>{detectedPlatform.toUpperCase()} DETECTED</span>
+                  </span>
+                </div>
+              )}
+              <form onSubmit={handleSubmit} className="relative w-full min-w-0" noValidate>
+                <div
+                  className={`url-card rounded-[20px] p-2.5 transition-shadow ${isHome ? "url-card--home paste-card" : ""}`}
                   style={{
-                    background:
-                      detectedPlatform === "instagram"
-                        ? "rgba(236,95,168,0.12)"
-                        : detectedPlatform === "pinterest"
-                        ? "rgba(230,0,35,0.10)"
-                        : detectedPlatform === "facebook"
-                        ? "rgba(24,119,242,0.10)"
-                        : "rgba(15,23,42,0.08)",
-                    color:
-                      detectedPlatform === "instagram"
-                        ? "#ec5fa8"
-                        : detectedPlatform === "pinterest"
-                        ? "#e60023"
-                        : detectedPlatform === "facebook"
-                        ? "#1877f2"
-                        : "var(--fg)",
-                    border: "1px solid currentColor",
+                    background: "var(--card)",
+                    boxShadow: "var(--shadow-card), 0 0 40px rgba(124,77,245,0.06)",
+                    border: "1px solid var(--border)",
                   }}
                 >
-                  <span className="h-2 w-2 rounded-full animate-pulse-soft" style={{ background: "currentColor" }} />
-                  <span>{detectedPlatform.toUpperCase()} DETECTED</span>
-                </span>
-              </div>
-            )}
-            <form onSubmit={handleSubmit} className="relative w-full min-w-0" noValidate>
-              <div
-                className={`url-card rounded-[20px] p-2.5 transition-shadow ${isHome ? "url-card--home paste-card" : ""}`}
-                style={{
-                  background: "var(--card)",
-                  boxShadow: "var(--shadow-card), 0 0 40px rgba(124,77,245,0.06)",
-                  border: "1px solid var(--border)",
-                }}
-              >
-                {/* Desktop: horizontal */}
-                <div className="hidden sm:flex sm:flex-row sm:items-center sm:justify-center sm:gap-2">
-                  <div className="relative min-w-0 flex-1">
-                    <LinkIcon className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-fg-subtle" />
-                    <input
-                      id="downloadit-url-input"
-                      name="instagram-url"
-                      type="text"
-                      value={url}
-                      onChange={(e) => {
-                        setUrl(e.target.value);
-                        if (error) setError("");
-                      }}
-                      placeholder={placeholder}
-                      className="h-13 w-full rounded-xl border-0 bg-transparent pl-12 pr-12 text-[16px] text-fg placeholder:text-fg-subtle focus:outline-none"
-                      style={{ fontFamily: "var(--font-sans)", fontWeight: 500 }}
-                      aria-label={t.hero.inputLabel}
-                      aria-invalid={error ? true : undefined}
-                      aria-describedby={error ? "downloadit-url-error" : undefined}
-                      autoComplete="off"
-                      spellCheck={false}
-                      disabled={state === "PREPARING"}
-                    />
-                    {url && state !== "PREPARING" && (
-                      <button
-                        type="button"
-                        onClick={handleClear}
-                        className="absolute right-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-fg-subtle transition-colors hover:bg-primary-light hover:text-primary"
-                        aria-label={t.common.clear}
-                      >
-                        <X className="h-4 w-4" />
-                      </button>
-                    )}
-                  </div>
+                  {/* Desktop: horizontal */}
+                  <div className="hidden sm:flex sm:flex-row sm:items-center sm:justify-center sm:gap-2">
+                    <div className="relative min-w-0 flex-1">
+                      <LinkIcon className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-fg-subtle" />
+                      <input
+                        id="downloadit-url-input"
+                        name="instagram-url"
+                        type="text"
+                        value={url}
+                        onChange={(e) => {
+                          setUrl(e.target.value);
+                          if (error) setError("");
+                        }}
+                        placeholder={placeholder}
+                        className="h-13 w-full rounded-xl border-0 bg-transparent pl-12 pr-12 text-[16px] text-fg placeholder:text-fg-subtle focus:outline-none"
+                        style={{ fontFamily: "var(--font-sans)", fontWeight: 500 }}
+                        aria-label={t.hero.inputLabel}
+                        aria-invalid={error ? true : undefined}
+                        aria-describedby={error ? "downloadit-url-error" : undefined}
+                        autoComplete="off"
+                        spellCheck={false}
+                        disabled={state === "PREPARING"}
+                      />
+                      {url && state !== "PREPARING" && (
+                        <button
+                          type="button"
+                          onClick={handleClear}
+                          className="absolute right-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-fg-subtle transition-colors hover:bg-primary-light hover:text-primary"
+                          aria-label={t.common.clear}
+                        >
+                          <X className="h-4 w-4" />
+                        </button>
+                      )}
+                    </div>
 
-                  <button
-                    type="button"
-                    onClick={handlePaste}
-                    disabled={state === "PREPARING"}
-                    className="flex h-13 w-13 shrink-0 items-center justify-center rounded-xl border border-border text-fg transition-colors hover:bg-primary-light hover:text-primary disabled:opacity-50"
-                    style={{ background: "var(--bg)" }}
-                    aria-label="Insert copied link"
-                  >
-                    <Clipboard className="h-4 w-4" />
-                  </button>
-
-                  <button
-                    type="submit"
-                    disabled={state === "PREPARING" || !url.trim()}
-                    aria-busy={state === "PREPARING"}
-                    className="gradient-btn h-13 shrink-0 px-7 text-[16px]"
-                  >
-                    {state === "PREPARING" ? (
-                      <>
-                        <svg className="h-5 w-5 animate-spin" viewBox="0 0 24 24" fill="none">
-                          <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" className="opacity-25" />
-                          <path d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" fill="currentColor" className="opacity-75" />
-                        </svg>
-                        {t.common.resolving}
-                      </>
-                    ) : (
-                      <>
-                        <DownloadIcon className="h-5 w-5" />
-                        <span>{buttonLabel || t.common.getMedia}</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-
-                {/* Mobile: same single row as desktop, scaled down */}
-                <div className="url-row-mobile paste-row flex sm:hidden">
-                  <div className="url-field paste-input-wrap relative">
-                    <LinkIcon className="url-field-icon pointer-events-none shrink-0 text-fg-subtle" />
-                    <input
-                      id="downloadit-url-input-mobile"
-                      name="instagram-url"
-                      type="text"
-                      value={url}
-                      onChange={(e) => {
-                        setUrl(e.target.value);
-                        if (error) setError("");
-                      }}
-                      placeholder="Paste link here"
-                      className="paste-input min-w-0 border-0 bg-transparent text-[16px] text-fg placeholder:text-fg-subtle focus:outline-none"
-                      style={{ fontFamily: "var(--font-sans)", fontWeight: 500 }}
-                      aria-label={t.hero.inputLabel}
-                      aria-invalid={error ? true : undefined}
-                      aria-describedby={error ? "downloadit-url-error" : undefined}
-                      autoComplete="off"
-                      spellCheck={false}
-                      disabled={state === "PREPARING"}
-                    />
-                    {url && state !== "PREPARING" && (
-                      <button
-                        type="button"
-                        onClick={handleClear}
-                        className="absolute right-0 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-fg-subtle transition-colors hover:bg-primary-light hover:text-primary"
-                        aria-label={t.common.clear}
-                      >
-                        <X className="h-4 w-4" />
-                      </button>
-                    )}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handlePaste}
-                    disabled={state === "PREPARING"}
-                    className="url-paste-btn clipboard-btn flex shrink-0 items-center justify-center rounded-xl border border-border text-fg transition-colors hover:bg-primary-light hover:text-primary disabled:opacity-50"
-                    style={{ background: "var(--bg)" }}
-                    aria-label="Paste link from clipboard"
-                  >
-                    <Clipboard className="shrink-0" />
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={state === "PREPARING" || !url.trim()}
-                    aria-busy={state === "PREPARING"}
-                    className="gradient-btn url-submit-btn get-media-btn shrink-0"
-                  >
-                    {state === "PREPARING" ? (
-                      <>
-                        <svg className="shrink-0 animate-spin" viewBox="0 0 24 24" fill="none">
-                          <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" className="opacity-25" />
-                          <path d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" fill="currentColor" className="opacity-75" />
-                        </svg>
-                        <span className="url-submit-label whitespace-nowrap">{t.common.resolving}</span>
-                      </>
-                    ) : (
-                      <>
-                        <DownloadIcon className="shrink-0" />
-                        <span className="url-submit-label whitespace-nowrap">{buttonLabel || t.common.getMedia}</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
-            </form>
-
-            {isHome && (
-              <div className="home-trust trust mt-3 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[13px] font-medium text-fg-muted sm:text-[14px]">
-                {[
-                  ["100% Free & Unlimited", "Free & Unlimited"],
-                  ["No Account Required", "No Account"],
-                  ["Public Media Only", "Public Media Only"],
-                ].map(([full, short]) => (
-                  <span key={full} className="trust-item flex items-center gap-2">
-                    <span className="trust-dot inline-block h-2 w-2 shrink-0 rounded-full bg-success" />
-                    <span className="trust-full">{full}</span>
-                    <span className="trust-short">{short}</span>
-                  </span>
-                ))}
-                <span className="trust-item trust-logs flex items-center gap-2">
-                  <span className="trust-dot inline-block h-2 w-2 shrink-0 rounded-full bg-success" />
-                  Zero Download Logs
-                </span>
-              </div>
-            )}
-
-            {!isHome && trustItems.length > 0 && (
-              <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[12px] text-fg-subtle sm:gap-x-5 sm:text-[13px]">
-                {trustItems.map((item) => (
-                  <span key={item} className="flex items-center gap-1.5">
-                    <span className="inline-block h-1.5 w-1.5 rounded-full bg-success" />
-                    {item}
-                  </span>
-                ))}
-              </div>
-            )}
-
-            {/* Homepage: compact media-type chips directly under the card */}
-            {isHome && mediaCategories.length > 1 && (
-              <div
-                role="tablist"
-                aria-label="Supported media types"
-                className="media-chip-scroll chips mt-4 w-full justify-start sm:flex-wrap sm:justify-center sm:overflow-visible"
-              >
-                {mediaCategories.map((cat) => {
-                  const active = activeTab === cat.id;
-                  const Icon = cat.icon;
-                  return (
                     <button
-                      key={cat.id}
                       type="button"
-                      role="tab"
-                      aria-selected={active}
-                      onClick={() => onActiveTabChange(cat.id)}
-                      className={`chip flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors ${
-                        active
+                      onClick={handlePaste}
+                      disabled={state === "PREPARING"}
+                      className="flex h-13 w-13 shrink-0 items-center justify-center rounded-xl border border-border text-fg transition-colors hover:bg-primary-light hover:text-primary disabled:opacity-50"
+                      style={{ background: "var(--bg)" }}
+                      aria-label="Insert copied link"
+                    >
+                      <Clipboard className="h-4 w-4" />
+                    </button>
+
+                    <button
+                      type="submit"
+                      disabled={state === "PREPARING" || !url.trim()}
+                      aria-busy={state === "PREPARING"}
+                      className="gradient-btn h-13 shrink-0 px-7 text-[16px]"
+                    >
+                      {state === "PREPARING" ? (
+                        <>
+                          <svg className="h-5 w-5 animate-spin" viewBox="0 0 24 24" fill="none">
+                            <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" className="opacity-25" />
+                            <path d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" fill="currentColor" className="opacity-75" />
+                          </svg>
+                          {t.common.resolving}
+                        </>
+                      ) : (
+                        <>
+                          <DownloadIcon className="h-5 w-5" />
+                          <span>{buttonLabel || t.common.getMedia}</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+
+                  {/* Mobile: same single row as desktop, scaled down */}
+                  <div className="url-row-mobile paste-row flex sm:hidden">
+                    <div className="url-field paste-input-wrap relative">
+                      <LinkIcon className="url-field-icon pointer-events-none shrink-0 text-fg-subtle" />
+                      <input
+                        id="downloadit-url-input-mobile"
+                        name="instagram-url"
+                        type="text"
+                        value={url}
+                        onChange={(e) => {
+                          setUrl(e.target.value);
+                          if (error) setError("");
+                        }}
+                        placeholder="Paste link here"
+                        className="paste-input min-w-0 border-0 bg-transparent text-[16px] text-fg placeholder:text-fg-subtle focus:outline-none"
+                        style={{ fontFamily: "var(--font-sans)", fontWeight: 500 }}
+                        aria-label={t.hero.inputLabel}
+                        aria-invalid={error ? true : undefined}
+                        aria-describedby={error ? "downloadit-url-error" : undefined}
+                        autoComplete="off"
+                        spellCheck={false}
+                        disabled={state === "PREPARING"}
+                      />
+                      {url && state !== "PREPARING" && (
+                        <button
+                          type="button"
+                          onClick={handleClear}
+                          className="absolute right-0 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-fg-subtle transition-colors hover:bg-primary-light hover:text-primary"
+                          aria-label={t.common.clear}
+                        >
+                          <X className="h-4 w-4" />
+                        </button>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handlePaste}
+                      disabled={state === "PREPARING"}
+                      className="url-paste-btn clipboard-btn flex shrink-0 items-center justify-center rounded-xl border border-border text-fg transition-colors hover:bg-primary-light hover:text-primary disabled:opacity-50"
+                      style={{ background: "var(--bg)" }}
+                      aria-label="Paste link from clipboard"
+                    >
+                      <Clipboard className="shrink-0" />
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={state === "PREPARING" || !url.trim()}
+                      aria-busy={state === "PREPARING"}
+                      className="gradient-btn url-submit-btn get-media-btn shrink-0"
+                    >
+                      {state === "PREPARING" ? (
+                        <>
+                          <svg className="shrink-0 animate-spin" viewBox="0 0 24 24" fill="none">
+                            <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" className="opacity-25" />
+                            <path d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" fill="currentColor" className="opacity-75" />
+                          </svg>
+                          <span className="url-submit-label whitespace-nowrap">{t.common.resolving}</span>
+                        </>
+                      ) : (
+                        <>
+                          <DownloadIcon className="shrink-0" />
+                          <span className="url-submit-label whitespace-nowrap">{buttonLabel || t.common.getMedia}</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+              </form>
+
+              {isHome && (
+                <div className="home-trust trust mt-3 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[13px] font-medium text-fg-muted sm:text-[14px]">
+                  {[
+                    ["100% Free & Unlimited", "Free & Unlimited"],
+                    ["No Account Required", "No Account"],
+                    ["Public Media Only", "Public Media Only"],
+                  ].map(([full, short]) => (
+                    <span key={full} className="trust-item flex items-center gap-2">
+                      <span className="trust-dot inline-block h-2 w-2 shrink-0 rounded-full bg-success" />
+                      <span className="trust-full">{full}</span>
+                      <span className="trust-short">{short}</span>
+                    </span>
+                  ))}
+                  <span className="trust-item trust-logs flex items-center gap-2">
+                    <span className="trust-dot inline-block h-2 w-2 shrink-0 rounded-full bg-success" />
+                    Zero Download Logs
+                  </span>
+                </div>
+              )}
+
+              {!isHome && trustItems.length > 0 && (
+                <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[12px] text-fg-subtle sm:gap-x-5 sm:text-[13px]">
+                  {trustItems.map((item) => (
+                    <span key={item} className="flex items-center gap-1.5">
+                      <span className="inline-block h-1.5 w-1.5 rounded-full bg-success" />
+                      {item}
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              {/* Homepage: compact media-type chips directly under the card */}
+              {isHome && mediaCategories.length > 1 && (
+                <div
+                  role="tablist"
+                  aria-label="Supported media types"
+                  className="media-chip-scroll chips mt-4 w-full justify-start sm:flex-wrap sm:justify-center sm:overflow-visible"
+                >
+                  {mediaCategories.map((cat) => {
+                    const active = activeTab === cat.id;
+                    const Icon = cat.icon;
+                    return (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => onActiveTabChange(cat.id)}
+                        className={`chip flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors ${active
                           ? "border-primary/40 bg-primary-light text-primary-strong"
                           : "border-border bg-card text-fg-muted hover:border-primary/30 hover:bg-primary-light/50 hover:text-primary"
-                      }`}
-                    >
-                      <Icon size={14} strokeWidth={2.2} aria-hidden="true" />
-                      <span className="whitespace-nowrap">{cat.title}</span>
-                    </button>
-                  );
-                })}
-              </div>
+                          }`}
+                      >
+                        <Icon size={14} strokeWidth={2.2} aria-hidden="true" />
+                        <span className="whitespace-nowrap">{cat.title}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+            </div>
+          </div>
+          {/* Result / Error Area */}
+          <div ref={resultAnchorRef} aria-live="polite" aria-atomic="true" className="scroll-mt-[calc(80px+env(safe-area-inset-top,0px))]">
+            {state === "PREPARING" && (
+              <CircularProgress value={smoothProgress} label={smoothLabel} />
             )}
 
+            {state === "SUCCESS" && result && (
+              <MediaResult
+                key={result.mediaId || result.sourceUrl}
+                result={result}
+                mode={isAudioMode ? "audio" : "video"}
+                onReset={handleClear}
+                variant={resolvedVariant}
+              />
+            )}
+
+            {state === "ERROR" && error && (
+              <div className="animate-fade-in-up mx-auto mt-6 w-full max-w-[720px] sm:mt-10 sm:px-5">
+                <div
+                  id="downloadit-url-error"
+                  className="rounded-[20px] p-5 text-center sm:p-8"
+                  style={{ border: "1px solid rgba(220,38,38,0.15)", background: "var(--danger-light)" }}
+                  role="alert"
+                >
+                  <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full" style={{ background: "rgba(220,38,38,0.1)" }}>
+                    <AlertCircle className="h-6 w-6 text-danger" />
+                  </div>
+                  <p className="text-sm font-medium break-words text-danger">{error}</p>
+                  <button
+                    type="button"
+                    onClick={handleRetry}
+                    className="mt-4 inline-flex items-center gap-2 rounded-xl border border-danger/20 bg-white px-5 py-2.5 text-sm font-medium text-danger transition-colors hover:bg-danger-light"
+                  >
+                    {t.common.tryAgain}
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
-        {/* Result / Error Area */}
-        <div ref={resultAnchorRef} aria-live="polite" aria-atomic="true" className="scroll-mt-[calc(80px+env(safe-area-inset-top,0px))]">
-          {state === "PREPARING" && (
-            <CircularProgress value={smoothProgress} label={smoothLabel} />
-          )}
-
-          {state === "SUCCESS" && result && (
-            <MediaResult
-              key={result.mediaId || result.sourceUrl}
-              result={result}
-              mode={isAudioMode ? "audio" : "video"}
-              onReset={handleClear}
-              variant={resolvedVariant}
-            />
-          )}
-
-          {state === "ERROR" && error && (
-            <div className="animate-fade-in-up mx-auto mt-6 w-full max-w-[720px] sm:mt-10 sm:px-5">
-              <div
-                id="downloadit-url-error"
-                className="rounded-[20px] p-5 text-center sm:p-8"
-                style={{ border: "1px solid rgba(220,38,38,0.15)", background: "var(--danger-light)" }}
-                role="alert"
-              >
-                <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full" style={{ background: "rgba(220,38,38,0.1)" }}>
-                  <AlertCircle className="h-6 w-6 text-danger" />
-                </div>
-                <p className="text-sm font-medium break-words text-danger">{error}</p>
-                <button
-                  type="button"
-                  onClick={handleRetry}
-                  className="mt-4 inline-flex items-center gap-2 rounded-xl border border-danger/20 bg-white px-5 py-2.5 text-sm font-medium text-danger transition-colors hover:bg-danger-light"
-                >
-                  {t.common.tryAgain}
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-    </section>
-  </>
-);
+      </section>
+    </>
+  );
 }
 
 const RESERVED_PROFILE_SEGMENTS = new Set([

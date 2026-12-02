@@ -43,6 +43,13 @@ export async function generateMetadata({
         },
       ],
     },
+    // Keep keyword-variant wrapper pages out of search/AdSense indexing so
+    // crawlers evaluate the primary platform pages instead of near-duplicate
+    // templates sharing the same downloader UI.
+    robots: {
+      index: false,
+      follow: true,
+    },
     twitter: {
       card: "summary_large_image",
       title: { absolute: page.title },

@@ -142,7 +142,6 @@ const FAQS = [
 
 export default function HomeClient() {
   const [activeTab, setActiveTab] = useState<DownloaderTab | null>(null);
-  const [seoOpen, setSeoOpen] = useState(false);
 
   useEffect(() => {
     const requestedTab = new URLSearchParams(window.location.search).get("tab");
@@ -188,7 +187,7 @@ export default function HomeClient() {
             titleA="Instagram, Pinterest, Facebook, X & Threads Downloader "
             titleB="- Downloadit"
             subtitle="Download Instagram Reels, Pinterest videos, Facebook & X posts, and Threads media for free in HD. No login, no watermark, no app needed."
-            placeholder="Paste"
+            placeholder="Paste public Instagram, Pinterest, Facebook, X or Threads link"
           />
         </div>
         </div>
@@ -199,8 +198,8 @@ export default function HomeClient() {
           className="mx-auto max-w-[1240px] px-4 py-8 sm:px-6 sm:py-12 lg:px-8 xl:px-12"
           aria-labelledby="about-intro-heading"
         >
-          <div className={`seo-card rounded-[28px] border border-border/80 bg-card p-6 sm:p-10 lg:p-12 shadow-[var(--shadow-card)] space-y-6${seoOpen ? " is-open" : ""}`}>
-            <div className="seo-collapse space-y-6">
+          <div className="rounded-[28px] border border-border/80 bg-card p-6 sm:p-10 lg:p-12 shadow-[var(--shadow-card)] space-y-6">
+            <div className="space-y-6">
             <div className="max-w-3xl">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-light px-3.5 py-1 text-[11px] font-bold tracking-wider uppercase text-primary-strong">
                 <Sparkles size={13} />
@@ -257,14 +256,71 @@ export default function HomeClient() {
               </div>
             </div>
             </div>
-            <button
-              type="button"
-              className="seo-read-more"
-              aria-expanded={seoOpen}
-              onClick={() => setSeoOpen((open) => !open)}
-            >
-              {seoOpen ? "Show less" : "Read more"}
-            </button>
+          </div>
+        </section>
+
+        {/* ── Section 3b: Supported Formats & Technical Reference ── */}
+        <section
+          id="format-reference"
+          className="mx-auto max-w-[1240px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8 xl:px-12"
+          aria-labelledby="format-reference-heading"
+        >
+          <div className="rounded-[28px] border border-border/80 bg-card p-6 sm:p-10 shadow-[var(--shadow-card)]">
+            <div className="max-w-3xl mb-6">
+              <h2
+                id="format-reference-heading"
+                className="text-[22px] font-extrabold tracking-tight text-fg sm:text-[28px]"
+              >
+                Supported Platforms, URL Formats &amp; Output Specs
+              </h2>
+              <p className="mt-2 text-[14px] leading-relaxed text-fg-muted sm:text-[15px]">
+                Every platform exposes different public media streams. Check the reference below to see which link shapes and file formats are supported before pasting a URL.
+              </p>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[640px] border-collapse text-left text-[13.5px]">
+                <thead>
+                  <tr className="border-b border-border text-[12px] font-bold uppercase tracking-wider text-fg-subtle">
+                    <th className="py-3 pr-4">Platform</th>
+                    <th className="py-3 pr-4">Accepted Link Shapes</th>
+                    <th className="py-3 pr-4">Output Formats</th>
+                    <th className="py-3">Scope &amp; Limits</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border-light text-fg-muted">
+                  <tr>
+                    <td className="py-3.5 pr-4 font-bold text-fg">Instagram</td>
+                    <td className="py-3.5 pr-4 font-mono text-[12px]">/reel/, /p/, /tv/, /stories/</td>
+                    <td className="py-3.5 pr-4">MP4 (H.264/AAC), JPEG/PNG, MP3 audio</td>
+                    <td className="py-3.5">Public posts &amp; active 24h Stories only; no private accounts</td>
+                  </tr>
+                  <tr>
+                    <td className="py-3.5 pr-4 font-bold text-fg">Pinterest</td>
+                    <td className="py-3.5 pr-4 font-mono text-[12px]">pinterest.com/pin/, pin.it/</td>
+                    <td className="py-3.5 pr-4">Progressive MP4, original JPEG/PNG</td>
+                    <td className="py-3.5">Public Pins &amp; carousels only; secret boards unsupported</td>
+                  </tr>
+                  <tr>
+                    <td className="py-3.5 pr-4 font-bold text-fg">Facebook</td>
+                    <td className="py-3.5 pr-4 font-mono text-[12px]">facebook.com/reel/, /watch/, fb.watch/</td>
+                    <td className="py-3.5 pr-4">Progressive MP4 (HD/SD as served)</td>
+                    <td className="py-3.5">Public videos &amp; Reels only; Friends/private groups excluded</td>
+                  </tr>
+                  <tr>
+                    <td className="py-3.5 pr-4 font-bold text-fg">Twitter / X</td>
+                    <td className="py-3.5 pr-4 font-mono text-[12px]">x.com/.../status/, twitter.com/.../status/</td>
+                    <td className="py-3.5 pr-4">MP4 video &amp; looping MP4 GIFs</td>
+                    <td className="py-3.5">Public posts only; protected accounts blocked</td>
+                  </tr>
+                  <tr>
+                    <td className="py-3.5 pr-4 font-bold text-fg">Threads</td>
+                    <td className="py-3.5 pr-4 font-mono text-[12px]">threads.net/@.../post/, threads.com/</td>
+                    <td className="py-3.5 pr-4">MP4 video, JPEG images, mixed carousels</td>
+                    <td className="py-3.5">Public media posts only; text-only posts have no media</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </section>
 

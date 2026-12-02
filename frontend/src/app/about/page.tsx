@@ -320,21 +320,36 @@ export default function AboutPage() {
           cookie or account credential.
         </p>
 
-        <h2 className="text-[20px] font-bold text-fg">Who maintains Downloadit</h2>
+        <h2 className="text-[20px] font-bold text-fg">Editorial standards and maintenance</h2>
         <p>
-          Downloadit is maintained under the project name <strong>Downloadit</strong>.
-          The maintainer display name used across the site, metadata and support
-          channels is <strong>Downloadit</strong>. The project is independent and
-          is not presented as a registered company, agency, staffed team or
-          physical office.
+          Downloadit is independently developed and maintained under the{" "}
+          <strong>Downloadit</strong> project name. Every tool page, guide and
+          troubleshooting section is written and updated around the actual
+          behaviour of the resolver — testing real public links, verifying error
+          states, and removing unsupported claims whenever a platform changes how
+          it delivers media.
         </p>
         <p>
-          If formal legal or ownership information is required, please request it
-          through the{" "}
+          The service is free to use without registration and is supported by
+          non-intrusive advertising. Advertising scripts never replace or mimic
+          download controls, and user feedback or copyright takedown notices sent
+          to{" "}
+          <a
+            href={supportMailto()}
+            className={linkClass}
+            style={{ overflowWrap: "anywhere" }}
+          >
+            {SUPPORT_EMAIL}
+          </a>{" "}
+          are reviewed directly via the{" "}
           <Link href="/contact" className={linkClass}>
             Contact page
           </Link>{" "}
-          rather than inferring it from this page.
+          and{" "}
+          <Link href="/dmca" className={linkClass}>
+            DMCA policy
+          </Link>
+          .
         </p>
 
         <h2 className="text-[20px] font-bold text-fg">An independent service</h2>

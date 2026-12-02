@@ -2350,10 +2350,6 @@ html:not(.js) .readmore-toggle {
 }
 
 @media (min-width: 641px) {
-  .seo-read-more {
-    display: none;
-  }
-
   .trust-short,
   .how-zero-logs {
     position: absolute;
@@ -2609,47 +2605,6 @@ html:not(.js) .readmore-toggle {
 
   #about-intro {
     padding-top: 24px !important;
-  }
-
-  #about-intro .seo-collapse {
-    position: relative;
-    max-height: 110px;
-    overflow: hidden;
-  }
-
-  #about-intro .seo-card.is-open .seo-collapse {
-    max-height: none;
-    overflow: visible;
-  }
-
-  #about-intro .seo-collapse::after {
-    content: "";
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    height: 42px;
-    background: linear-gradient(to bottom, transparent, var(--card));
-    pointer-events: none;
-  }
-
-  #about-intro .seo-card.is-open .seo-collapse::after {
-    content: none;
-  }
-
-  .seo-read-more {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    margin-top: 8px;
-    padding: 0 14px;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--card);
-    color: var(--primary-strong);
-    font-size: 14px;
-    font-weight: 700;
   }
 
   @media (max-width: 380px) {

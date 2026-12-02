@@ -33,9 +33,13 @@ export async function generateMetadata({
   if (!post) return {};
   const hindiPost = getHindiPostBySlug(post.slug);
   const title = serpTitle(post.title);
+  const isMixedLanguagePost = post.slug === "pinterest-video-download-kaise-kare";
   return {
     title: { absolute: title },
     description: post.description,
+    ...(isMixedLanguagePost
+      ? { robots: { index: false, follow: true } }
+      : {}),
     alternates: {
       canonical: `/blog/${post.slug}`,
       languages: {
@@ -81,7 +85,11 @@ export default async function BlogPostPage({
 
   const { article, faqs } = splitFaq(post.body);
   const related = getAllPosts()
-    .filter((p) => p.slug !== post.slug)
+    .filter(
+      (p) =>
+        p.slug !== post.slug &&
+        p.slug !== "pinterest-video-download-kaise-kare"
+    )
     .slice(0, 3);
   const toolLabel = TOOL_LABELS[post.tool] ?? "Instagram Downloader";
 

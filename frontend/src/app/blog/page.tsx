@@ -37,7 +37,9 @@ export const metadata: Metadata = {
 };
 
 export default function BlogIndexPage() {
-  const posts = getAllPosts();
+  const posts = getAllPosts().filter(
+    (p) => p.slug !== "pinterest-video-download-kaise-kare"
+  );
   return (
     <>
       <Header showBreadcrumbs={false} />
