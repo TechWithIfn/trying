@@ -12,7 +12,8 @@ import { readBoundedInt } from "../env.js";
 import { inc, observe } from "../metrics.js";
 import { AppError } from "../errors.js";
 import { resolveInstagramReelYtDlp } from "../instagram-reel-ytdlp.js";
-import { canonicalReelUrl } from "../validators/instagram-url.js";
+import { canonicalReelUrl, isExpandableInstagramShareUrl } from "../validators/instagram-url.js";
+import { expandInstagramShareUrl } from "../instagram-share.js";
 
 let resolverInstance: InstagramResolver | null = null;
 let lastProviderName: string | null = null;
@@ -222,20 +223,41 @@ export async function resolveUrl(
     // latency vs local enrichment vs cache lookup, so a slow resolve can be
     // attributed instead of guessed.
     const resolveStart = Date.now();
+    const providerName = process.env.RESOLVER_PROVIDER || "placeholder";
+    let targetUrl = url;
+    if (providerName !== "mock" && isExpandableInstagramShareUrl(url)) {
+      onProgress?.(12, "Expanding share link...");
+      targetUrl = await expandInstagramShareUrl(url, signal);
+      if (targetUrl !== url && !opts?.bypassCache) {
+        const expandedCached = getCachedResult(targetUrl);
+        if (expandedCached) {
+          logger.info("Cache hit (expanded share target)", {
+            url: url.slice(0, 80),
+            targetUrl: targetUrl.slice(0, 80),
+            cacheHit: true,
+          });
+          setCachedResult(url, expandedCached);
+          onProgress?.(90, "Cached result found");
+          return expandedCached;
+        }
+      }
+    }
+
     // Direct audio pages NEVER go through the post/reel resolver: they carry
     // no playable media of their own and need the dedicated audio lookup.
-    if (isAudioPageUrl(url)) {
-      logger.info("Resolving via dedicated audio lookup", { url: url.slice(0, 80) });
-      const audio = await providerGate.run(() => resolveAudioPage(url, onProgress), { signal });
+    if (isAudioPageUrl(targetUrl)) {
+      logger.info("Resolving via dedicated audio lookup", { url: targetUrl.slice(0, 80) });
+      const audio = await providerGate.run(() => resolveAudioPage(targetUrl, onProgress), { signal });
       const media = await enrichMediaItems(audio.media, { signal });
       const result: ResolverResult = { ...audio, media };
       logger.info("Audio resolve normalized", {
         type: result.type,
         finalCount: result.media.length,
         resolveMs: Date.now() - resolveStart,
-        url: url.slice(0, 80),
+        url: targetUrl.slice(0, 80),
       });
       setCachedResult(url, result);
+      if (targetUrl !== url) setCachedResult(targetUrl, result);
       return result;
     }
 
@@ -246,11 +268,10 @@ export async function resolveUrl(
     // generic post pages and hits Instagram's login wall.
     // When the mock provider is active (tests/dev), let it handle stories
     // so deterministic mock data is preserved.
-    const providerName = process.env.RESOLVER_PROVIDER || "placeholder";
-    if (isStoryOrHighlightUrl(url) && providerName !== "mock") {
-      logger.info("Resolving via dedicated story resolver", { url: url.slice(0, 80) });
+    if (isStoryOrHighlightUrl(targetUrl) && providerName !== "mock") {
+      logger.info("Resolving via dedicated story resolver", { url: targetUrl.slice(0, 80) });
       const storyResult = await providerGate.run(
-        () => resolveStoryUrl(url, onProgress, { requestId: opts?.requestId, bypassCache: opts?.bypassCache }),
+        () => resolveStoryUrl(targetUrl, onProgress, { requestId: opts?.requestId, bypassCache: opts?.bypassCache }),
         { signal }
       );
       const normalized = normalizeResultType(storyResult);
@@ -265,21 +286,21 @@ export async function resolveUrl(
         renditionsRemoved: unique.length - media.length,
         finalCount: media.length,
         resolveMs: Date.now() - resolveStart,
-        url: url.slice(0, 80),
+        url: targetUrl.slice(0, 80),
       });
       setCachedResult(url, result);
+      if (targetUrl !== url) setCachedResult(targetUrl, result);
       return result;
     }
 
-    const providerNameForReel = process.env.RESOLVER_PROVIDER || "placeholder";
     if (
       process.env.VITEST !== "true" &&
-      providerNameForReel !== "mock" &&
-      canonicalReelUrl(new URL(url))
+      providerName !== "mock" &&
+      canonicalReelUrl(new URL(targetUrl))
     ) {
       try {
         onProgress?.(20, "Connecting to Instagram...");
-        const reel = await resolveInstagramReelYtDlp(url, signal, onProgress);
+        const reel = await resolveInstagramReelYtDlp(targetUrl, signal, onProgress);
         if (reel.result) {
           onProgress?.(90, "Preparing media items...");
           const enriched = await enrichMediaItems(reel.result.media, { signal });
@@ -291,6 +312,7 @@ export async function resolveUrl(
             url: result.sourceUrl,
           });
           setCachedResult(url, result);
+          if (targetUrl !== url) setCachedResult(targetUrl, result);
           return result;
         }
         if (reel.failure && reel.terminal && reel.failure.kind !== "ip-block") {
@@ -300,7 +322,7 @@ export async function resolveUrl(
           });
         }
         logger.info("[INSTAGRAM] yt-dlp did not resolve media, falling back to provider", {
-          url: url.slice(0, 80),
+          url: targetUrl.slice(0, 80),
           failureKind: reel.failure?.kind,
         });
         onProgress?.(35, "Checking secondary resolver...");
@@ -313,7 +335,7 @@ export async function resolveUrl(
     const resolver = getResolver();
     logger.info("Resolving via provider", {
       provider: resolver.name,
-      url: url.slice(0, 80),
+      url: targetUrl.slice(0, 80),
     });
     onProgress?.(20, "Resolver started");
     // The 3-worker resolver pool is the choke point for expensive resolution
@@ -333,7 +355,7 @@ export async function resolveUrl(
       // or an expired budget frees the browser page instead of finishing
       // unseen. `signal` here is intentionally the pool's, not the caller's.
       void signal;
-      return resolver.resolve(url, onProgress, { signal: execSignal, requestId: opts?.requestId }).finally(() => {
+      return resolver.resolve(targetUrl, onProgress, { signal: execSignal, requestId: opts?.requestId }).finally(() => {
         observe("provider", Date.now() - providerStart);
       });
     }, {
@@ -343,7 +365,7 @@ export async function resolveUrl(
       // duplicate job was created for one user action.
       onAdmitted: (admission) => {
         logger.info("[resolver-pool] job admitted", {
-          url: url.slice(0, 80),
+          url: targetUrl.slice(0, 80),
           workerId: admission.workerId,
           queueWaitMs: admission.queueWaitMs,
           activeJobs: admission.active,
@@ -394,6 +416,7 @@ export async function resolveUrl(
       });
     }
     setCachedResult(url, result);
+    if (targetUrl !== url) setCachedResult(targetUrl, result);
     return result;
   })();
 

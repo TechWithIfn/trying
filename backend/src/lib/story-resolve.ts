@@ -502,6 +502,7 @@ const STORY_RESERVED_SINGLE = new Set([
   "about",
   "developer",
   "embed",
+  "share",
 ]);
 
 /**

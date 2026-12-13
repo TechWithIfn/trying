@@ -563,13 +563,14 @@ export default function HeroDownloader({
         setState("ERROR");
         return;
       }
-      const platform = detectPlatformFromUrl(trimmed);
-      if (!isHome && !isValidInstagramUrl(trimmed)) {
+      const submitUrl = normalizeInstagramUrlInput(trimmed);
+      const platform = detectPlatformFromUrl(submitUrl);
+      if (!isHome && !isValidInstagramUrl(submitUrl)) {
         setError(t.errors.invalid);
         setState("ERROR");
         return;
       }
-      if (isHome && !platform && !isValidInstagramUrl(trimmed)) {
+      if (isHome && !platform && !isValidInstagramUrl(submitUrl)) {
         setError("Please paste a valid public link from Instagram, Pinterest, Facebook, Twitter/X, or Threads.");
         setState("ERROR");
         return;
@@ -582,15 +583,15 @@ export default function HeroDownloader({
       // and without "/" would start a second request that merely coalesces
       // server-side. (A different link still supersedes the in-flight one
       // below.)
-      const normalizedTrimmed = trimmed.replace(/\/+$/, "");
+      const normalizedTrimmed = submitUrl.replace(/\/+$/, "");
       if (
         inFlightUrlRef.current !== null &&
         inFlightUrlRef.current.replace(/\/+$/, "") === normalizedTrimmed
       ) {
-        storyFlowLog("resolve-duplicate-suppressed", { url: trimmed });
+        storyFlowLog("resolve-duplicate-suppressed", { url: submitUrl });
         return;
       }
-      storyFlowLog("resolve-start", { url: trimmed });
+      storyFlowLog("resolve-start", { url: submitUrl });
       // Offline gate: submitting or retrying with no connectivity must create
       // zero API requests instead of a doomed SSE + POST pair that only logs
       // ERR_INTERNET_DISCONNECTED. Placed after the guard (an active job is
@@ -609,7 +610,7 @@ export default function HeroDownloader({
       if (isHome && platform && platform !== "instagram") {
         setResolvedVariant(platform);
         const seq = ++requestSeqRef.current;
-        inFlightUrlRef.current = trimmed;
+        inFlightUrlRef.current = submitUrl;
         maxProgressRef.current = 0;
         isCompleteRef.current = false;
         targetProgressRef.current = 35;
@@ -626,13 +627,13 @@ export default function HeroDownloader({
 
         let resolverPromise;
         if (platform === "pinterest") {
-          resolverPromise = resolvePinterestUrl(trimmed, "any", controller.signal);
+          resolverPromise = resolvePinterestUrl(submitUrl, "any", controller.signal);
         } else if (platform === "facebook") {
-          resolverPromise = resolveFacebookUrl(trimmed, controller.signal);
+          resolverPromise = resolveFacebookUrl(submitUrl, controller.signal);
         } else if (platform === "twitter") {
-          resolverPromise = resolveTwitterUrl(trimmed, controller.signal);
+          resolverPromise = resolveTwitterUrl(submitUrl, controller.signal);
         } else {
-          resolverPromise = resolveThreadsUrl(trimmed, controller.signal);
+          resolverPromise = resolveThreadsUrl(submitUrl, controller.signal);
         }
 
         resolverPromise
@@ -671,7 +672,7 @@ export default function HeroDownloader({
       // it for Reel/Video -> MP3 while still updating the detected source tab.
       setAudioExtractionRequested(activeTab === "audio");
       const seq = ++requestSeqRef.current;
-      inFlightUrlRef.current = trimmed;
+      inFlightUrlRef.current = submitUrl;
       // A genuinely new extraction begins here — and only here — so progress
       // restarts exactly once per user submit.
       maxProgressRef.current = 0;
@@ -717,8 +718,8 @@ export default function HeroDownloader({
       const postController = new AbortController();
       postAbortRef.current = postController;
       armSilenceWatchdog(seq);
-      storyFlowLog("resolve-request", { transport: "sse", url: trimmed });
-      const handle = startResolveStream(trimmed, {
+      storyFlowLog("resolve-request", { transport: "sse", url: submitUrl });
+      const handle = startResolveStream(submitUrl, {
         onProgress: (p, stage) => {
           if (requestSeqRef.current !== seq) return;
           armSilenceWatchdog(seq);
@@ -811,8 +812,8 @@ export default function HeroDownloader({
           // This single fallback is the only automatic retry in the resolve
           // flow; anything after it needs an explicit user retry.
           armSilenceWatchdog(seq);
-          storyFlowLog("resolve-request", { transport: "post-fallback", url: trimmed });
-          resolveInstagramUrl(trimmed, postController.signal)
+          storyFlowLog("resolve-request", { transport: "post-fallback", url: submitUrl });
+          resolveInstagramUrl(submitUrl, postController.signal)
             .then((data) => {
               if (requestSeqRef.current !== seq) return;
               clearWatchdog();
@@ -1329,7 +1330,32 @@ const RESERVED_PROFILE_SEGMENTS = new Set([
   "about",
   "developer",
   "embed",
+  "share",
 ]);
+
+const INSTAGRAM_ALLOWED_HOSTS = new Set([
+  "www.instagram.com",
+  "instagram.com",
+  "m.instagram.com",
+  "instagr.am",
+  "www.instagr.am",
+]);
+
+function normalizeInstagramUrlInput(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return trimmed;
+  if (
+    !/^[a-z][a-z0-9+.-]*:/i.test(trimmed) &&
+    /^(?:(?:www\.|m\.)?instagram\.com|(?:www\.)?instagr\.am)(?:\/|$)/i.test(trimmed)
+  ) {
+    return `https://${trimmed}`;
+  }
+  return trimmed;
+}
+
+function stripAtPrefix(value: string): string {
+  return value.startsWith("@") ? value.slice(1) : value;
+}
 
 function isValidInstagramUsername(value: string): boolean {
   return /^[a-zA-Z0-9._]{1,30}$/.test(value);
@@ -1337,40 +1363,54 @@ function isValidInstagramUsername(value: string): boolean {
 
 function isValidInstagramUrl(url: string): boolean {
   try {
-    const parsed = new URL(url);
-    if (
-      parsed.hostname !== "www.instagram.com" &&
-      parsed.hostname !== "instagram.com" &&
-      parsed.hostname !== "m.instagram.com"
-    ) {
+    const parsed = new URL(normalizeInstagramUrlInput(url));
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
       return false;
     }
-    const pathname = parsed.pathname;
-    // Standard Reel/Post/Video/Story paths (includes() preserves existing
-    // behavior; /stories/USERNAME/ profile URLs contain "/stories/").
+    const host = parsed.hostname.toLowerCase();
+    if (!INSTAGRAM_ALLOWED_HOSTS.has(host)) {
+      return false;
+    }
+    const pathSegments = parsed.pathname.split("/").filter(Boolean);
+    const segmentsLower = pathSegments.map((s) => s.toLowerCase());
+    const first = segmentsLower[0];
+    if (!first) return false;
+
+    // Standard Reel / Post / Video / Story paths
     if (
-      pathname.includes("/p/") ||
-      pathname.includes("/reel/") ||
-      pathname.includes("/reels/") ||
-      pathname.includes("/tv/") ||
-      pathname.includes("/stories/") ||
-      pathname.includes("/story/")
+      (first === "p" ||
+        first === "reel" ||
+        first === "reels" ||
+        first === "tv" ||
+        first === "stories" ||
+        first === "story") &&
+      pathSegments.length >= 2
     ) {
       return true;
     }
-    // Short share links (/s/<code>, often with ?story_media_id=) are what
-    // Instagram's own Share button produces for Stories. The backend follows
-    // the redirect to the canonical URL, so accept them here instead of
-    // rejecting a perfectly good Story link before any request is made.
-    const pathSegments = pathname.split("/").filter(Boolean);
-    if (pathSegments[0]?.toLowerCase() === "s" && pathSegments.length >= 2 && pathSegments[1]) {
+    // Short story share links (/s/<code>) and Instagram Share-sheet links (/share/<id> or /share/<kind>/<id>)
+    if ((first === "s" || first === "share") && pathSegments.length >= 2 && pathSegments[1]) {
       return true;
     }
-    // Bare profile URL (/USERNAME/) used for public Story lookup: a single
-    // clean username segment that is not a reserved/system route.
-    const segments = pathname.split("/").filter(Boolean);
-    if (segments.length === 1) {
-      const candidate = segments[0];
+    // Profile-scoped post/reel/video links (e.g. /USERNAME/reel/SHORTCODE/)
+    if (
+      pathSegments.length >= 3 &&
+      !RESERVED_PROFILE_SEGMENTS.has(first) &&
+      isValidInstagramUsername(stripAtPrefix(pathSegments[0])) &&
+      (segmentsLower[1] === "p" ||
+        segmentsLower[1] === "reel" ||
+        segmentsLower[1] === "reels" ||
+        segmentsLower[1] === "tv")
+    ) {
+      return true;
+    }
+    // instagr.am/<code> short link
+    if ((host === "instagr.am" || host === "www.instagr.am") && pathSegments.length >= 1) {
+      return !RESERVED_PROFILE_SEGMENTS.has(first);
+    }
+    // Bare profile URL (/USERNAME/) used for public Story lookup
+    if (pathSegments.length === 1) {
+      const candidate = stripAtPrefix(pathSegments[0]);
       if (RESERVED_PROFILE_SEGMENTS.has(candidate.toLowerCase())) return false;
       return isValidInstagramUsername(candidate);
     }

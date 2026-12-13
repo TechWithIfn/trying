@@ -1494,10 +1494,18 @@ export function isRedirectedAwayFromTarget(
       return true;
     }
   }
-  // Shortcode lost: the final document is some other page. Stories and
-  // highlights carry no shortcode here and are resolved elsewhere, so only
-  // post-style URLs participate.
-  const shortcode = /(?:p|reel|reels|tv)\/([A-Za-z0-9_-]+)/i.exec(requestedUrl)?.[1];
+  // Shortcode lost: the final document is some other page. Stories,
+  // highlights, and /share/ tokens carry no canonical shortcode here and are
+  // resolved via redirect, so only direct post-style URLs participate.
+  let isShareRequest = false;
+  try {
+    isShareRequest = new URL(requestedUrl).pathname.toLowerCase().startsWith("/share/");
+  } catch {
+    isShareRequest = requestedUrl.toLowerCase().includes("/share/");
+  }
+  const shortcode = isShareRequest
+    ? undefined
+    : /(?:p|reel|reels|tv)\/([A-Za-z0-9_-]+)/i.exec(requestedUrl)?.[1];
   if (shortcode && !signals.finalPath.includes(shortcode)) return true;
   return false;
 }
@@ -3370,7 +3378,9 @@ export class PuppeteerProvider extends BaseProvider {
       // For /p/ pages the carousel fast path also needs the embed endpoint —
       // start that GET now so it overlaps the metadata page fetch instead of
       // paying for two sequential round-trips on every post resolve.
-      const shortcodeMatch = /instagram\.com\/(?:p|reel|reels|tv)\/([A-Za-z0-9_-]+)/i.exec(url);
+      const shortcodeMatch = !url.toLowerCase().includes("/share/")
+        ? /instagram\.com\/(?:[^/?#]+\/)?(?:p|reel|reels|tv)\/([A-Za-z0-9_-]+)/i.exec(url)
+        : null;
       const shortcode = shortcodeMatch?.[1];
       // Status-aware embed fetch: the HTML is consumed by the fast paths
       // below, while the HTTP STATUS is a dead-link oracle (Instagram's

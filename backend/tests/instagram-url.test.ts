@@ -1,5 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { validateInstagramUrl } from "@/lib/validators/instagram-url";
+import {
+  canonicalReelUrl,
+  isExpandableInstagramShareUrl,
+  validateInstagramUrl,
+} from "@/lib/validators/instagram-url";
 
 describe("validateInstagramUrl", () => {
   describe("valid URLs", () => {
@@ -135,6 +139,64 @@ describe("validateInstagramUrl", () => {
       expect(result.valid).toBe(true);
       expect(result.parsed?.highlightId).toBe("17892345678");
     });
+
+    it("accepts Instagram /share/<id> links without treating the token as a shortcode", () => {
+      const result = validateInstagramUrl("https://www.instagram.com/share/E8zrdRFIg");
+      expect(result.valid).toBe(true);
+      expect(result.parsed?.contentType).toBe("SHARE");
+      expect(result.parsed?.shortcode).toBeNull();
+      expect(result.parsed?.normalized).toBe("https://www.instagram.com/share/E8zrdRFIg");
+      expect(isExpandableInstagramShareUrl(result.parsed!.normalized)).toBe(true);
+    });
+
+    it("accepts typed /share/<kind>/<id> links and preserves them for expansion", () => {
+      const reelShare = validateInstagramUrl("https://www.instagram.com/share/reel/BAC123xyz/?igsh=abc");
+      expect(reelShare.valid).toBe(true);
+      expect(reelShare.parsed?.contentType).toBe("REEL");
+      expect(reelShare.parsed?.shortcode).toBeNull();
+      expect(reelShare.parsed?.normalized).toBe("https://www.instagram.com/share/reel/BAC123xyz/");
+      expect(canonicalReelUrl(new URL(reelShare.parsed!.normalized))).toBeNull();
+
+      const postShare = validateInstagramUrl("https://www.instagram.com/share/p/BAC123xyz/");
+      expect(postShare.valid).toBe(true);
+      expect(postShare.parsed?.contentType).toBe("POST");
+      expect(postShare.parsed?.shortcode).toBeNull();
+    });
+
+    it("accepts profile-scoped post and reel links and canonicalizes their shortcode", () => {
+      const reel = validateInstagramUrl("https://www.instagram.com/johndoe/reel/DH56yy7p3lZ/?igsh=xyz");
+      expect(reel.valid).toBe(true);
+      expect(reel.parsed?.contentType).toBe("REEL");
+      expect(reel.parsed?.shortcode).toBe("DH56yy7p3lZ");
+      expect(reel.parsed?.normalized).toBe("https://www.instagram.com/reel/DH56yy7p3lZ/");
+
+      const post = validateInstagramUrl("https://www.instagram.com/johndoe/p/Cxyz123/");
+      expect(post.valid).toBe(true);
+      expect(post.parsed?.contentType).toBe("POST");
+      expect(post.parsed?.shortcode).toBe("Cxyz123");
+      expect(post.parsed?.normalized).toBe("https://www.instagram.com/p/Cxyz123/");
+    });
+
+    it("accepts instagr.am short links and marks them expandable", () => {
+      const shortPost = validateInstagramUrl("https://instagr.am/p/Cxyz123/");
+      expect(shortPost.valid).toBe(true);
+      expect(isExpandableInstagramShareUrl(shortPost.parsed!.normalized)).toBe(true);
+
+      const shortCode = validateInstagramUrl("https://instagr.am/Cxyz123");
+      expect(shortCode.valid).toBe(true);
+      expect(shortCode.parsed?.contentType).toBe("SHARE");
+      expect(isExpandableInstagramShareUrl(shortCode.parsed!.normalized)).toBe(true);
+    });
+
+    it("accepts scheme-less Instagram URLs by normalizing to https", () => {
+      const share = validateInstagramUrl("www.instagram.com/share/E8zrdRFIg");
+      expect(share.valid).toBe(true);
+      expect(share.parsed?.normalized).toBe("https://www.instagram.com/share/E8zrdRFIg");
+
+      const reel = validateInstagramUrl("instagram.com/reel/Cxyz123/");
+      expect(reel.valid).toBe(true);
+      expect(reel.parsed?.normalized).toBe("https://www.instagram.com/reel/Cxyz123/");
+    });
   });
 
   describe("invalid URLs", () => {
@@ -180,6 +242,11 @@ describe("validateInstagramUrl", () => {
 
     it("rejects signup page URL", () => {
       const result = validateInstagramUrl("https://www.instagram.com/accounts/signup/");
+      expect(result.valid).toBe(false);
+    });
+
+    it("rejects bare /share/ URL without a share token", () => {
+      const result = validateInstagramUrl("https://www.instagram.com/share/");
       expect(result.valid).toBe(false);
     });
 
